@@ -218,15 +218,19 @@ def _send_email(emailer: Emailer | None, db: Database, reporter: Reporter,
 
     if not (emailer and email_items):
         return
-    try:
-        reporter.email_summary(len(email_items))
-        if emailer.send(email_items):
-            db.mark_emailed_batch([item["sub_id"] for item in email_items])
-        else:
-            reporter.email_failed()
-    except Exception:
-        reporter.info("[Email] Failed to send:")
-        traceback.print_exc()
+        batch_size = 3
+    for start in range(0, len(email_items), batch_size):
+        batch = email_items[start:start + batch_size]
+        try:
+            reporter.email_summary(len(batch))
+            if not emailer.send(batch):
+                reporter.email_failed()
+                break
+            db.mark_emailed_batch([item["sub_id"] for item in batch])
+        except Exception:
+            reporter.info("[Email] Failed to send:")
+            traceback.print_exc()
+            break
 
 
 def _crawl_semester_catalog(client: ICourseClient, db: Database,
