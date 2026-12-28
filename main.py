@@ -218,7 +218,7 @@ def _send_email(emailer: Emailer | None, db: Database, reporter: Reporter,
 
     if not (emailer and email_items):
         return
-        batch_size = 3
+    batch_size = 3
     for start in range(0, len(email_items), batch_size):
         batch = email_items[start:start + batch_size]
         try:
